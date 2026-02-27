@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Minería - Gestión de Tareas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <button class="btn-logout" onclick="logout()">Cerrar Sesión</button>
+        <h1>Gestión de Minería</h1>
+
+        <div id="mensaje" class="mensaje" style="display: none;"></div>
+
+        <!-- Formulario para crear/editar tarea -->
+        <div class="form-section">
+            <h3 id="formTitle">Agregar Nueva Tarea</h3>
+            <input type="text" id="taskTitle" placeholder="Título de la tarea..." required>
+            <textarea id="taskDescription" placeholder="Descripción (opcional)..." rows="3"></textarea>
+            <select id="taskPriority">
+                <option value="baja">Prioridad: Baja</option>
+                <option value="media" selected>Prioridad: Media</option>
+                <option value="alta">Prioridad: Alta</option>
+            </select>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-add" onclick="guardarTarea()" id="btnGuardar">Guardar</button>
+                <button class="btn-secondary" onclick="cancelarEdicion()" id="btnCancelar" style="display: none;">Cancelar</button>
+            </div>
+        </div>
+
+        <!-- Filtros -->
+        <div style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+            <select id="filtroEstado" onchange="aplicarFiltros()">
+                <option value="">Todos los estados</option>
+                <option value="false">Pendientes</option>
+                <option value="true">Completadas</option>
+            </select>
+            <select id="filtroPrioridad" onchange="aplicarFiltros()">
+                <option value="">Todas las prioridades</option>
+                <option value="baja">Baja</option>
+                <option value="media">Media</option>
+                <option value="alta">Alta</option>
+            </select>
+        </div>
+
+        <h3>Tareas (<span id="contadorTareas">0</span>)</h3>
+        <div id="loading" class="loading" style="display: none;">Cargando tareas...</div>
+        <ul id="listaTareas"></ul>
+    </div>
+
+    <script>
+        let tareaEditando = null;
+        const API_BASE = '/api/tasks';
+
+        // Verificar autenticación al cargar
+        window.onload = () => {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+            obtenerTareas();
+        };
+
+        function mostrarMensaje(texto, tipo) {
+            const mensaje = document.getElementById('mensaje');
+            mensaje.textContent = texto;
+            mensaje.className = `mensaje ${tipo}`;
+            mensaje.style.display = 'block';
+            setTimeout(() => {
+                mensaje.style.display = 'none';
+            }, 5000);
+        }
+
+        function obtenerToken() {
+            return localStorage.getItem('token');
+        }
+
+        async function obtenerTareas() {
+            const loading = document.getElementById('loading');
+            loading.style.display = 'block';
+
+            try {
+                const token = obtenerToken();
+                const res = await fetch(API_BASE, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (res.status === 401) {
+                    localStorage.removeItem('token');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                const data = await res.json();
+                mostrarTareas(data.tareas || []);
+            } catch (error) {
+                console.error('Error al obtener tareas:', error);
+                mostrarMensaje('Error al cargar las tareas', 'error');
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        function mostrarTareas(tareas) {
+            const lista = document.getElementById('listaTareas');
+            const contador = document.getElementById('contadorTareas');
+            contador.textContent = tareas.length;
+
+            if (tareas.length === 0) {
+                lista.innerHTML = '<li style="text-align: center; color: #999; padding: 40px;">No hay tareas. ¡Crea una nueva!</li>';
+                return;
+            }
+
+            lista.innerHTML = tareas.map(tarea => `
+                <li class="task-item ${tarea.completed ? 'completed' : ''}" id="task-${tarea._id}">
+                    <div class="task-title">${tarea.title}</div>
+                    ${tarea.description ? `<div class="task-description">${tarea.description}</div>` : ''}
+                    <div class="task-meta">
+                        <div class="task-info">
+                            <span class="priority-badge priority-${tarea.priority}">${tarea.priority}</span>
+                            <span>${new Date(tarea.createdAt).toLocaleDateString('es-ES')}</span>
+                            ${tarea.completed ? '<span>Completada</span>' : '<span>Pendiente</span>'}
+                        </div>
+                        <div class="task-actions">
+                            <button class="btn-toggle" onclick="toggleTarea('${tarea._id}')">
+                                ${tarea.completed ? 'Reabrir' : 'Completar'}
+                            </button>
+                            <button class="btn-edit" onclick="editarTarea('${tarea._id}')">Editar</button>
+                            <button class="btn-delete" onclick="eliminarTarea('${tarea._id}')">Eliminar</button>
+                        </div>
+                    </div>
+                </li>
+            `).join('');
+        }
+
+        async function guardarTarea() {
+            const titulo = document.getElementById('taskTitle').value.trim();
+            const descripcion = document.getElementById('taskDescription').value.trim();
+            const prioridad = document.getElementById('taskPriority').value;
+            const token = obtenerToken();
+
+            if (!titulo) {
+                mostrarMensaje('⚠️ El título es obligatorio', 'error');
+                return;
+            }
+
+            try {
+                const url = tareaEditando ? `${API_BASE}/${tareaEditando}` : API_BASE;
+                const method = tareaEditando ? 'PUT' : 'POST';
+                const body = tareaEditando 
+                    ? { title: titulo, description: descripcion, priority: prioridad }
+                    : { title: titulo, description: descripcion, priority: prioridad };
+
+                const res = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(body)
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    mostrarMensaje(`${tareaEditando ? 'Tarea actualizada' : 'Tarea creada'} exitosamente`, 'success');
+                    limpiarFormulario();
+                    obtenerTareas();
+                } else {
+                    mostrarMensaje(`${data.mensaje || data.error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                mostrarMensaje('❌ Error de conexión', 'error');
+            }
+        }
+
+        async function editarTarea(id) {
+            try {
+                const token = obtenerToken();
+                const res = await fetch(`${API_BASE}/${id}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.tarea) {
+                    const tarea = data.tarea;
+                    tareaEditando = id;
+                    document.getElementById('taskTitle').value = tarea.title;
+                    document.getElementById('taskDescription').value = tarea.description || '';
+                    document.getElementById('taskPriority').value = tarea.priority;
+                    document.getElementById('formTitle').textContent = 'Editar Tarea';
+                    document.getElementById('btnGuardar').textContent = 'Actualizar';
+                    document.getElementById('btnCancelar').style.display = 'inline-block';
+                    document.getElementById('taskTitle').focus();
+                } else {
+                    mostrarMensaje('No se pudo cargar la tarea', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                mostrarMensaje('❌ Error al cargar la tarea', 'error');
+            }
+        }
+
+        function cancelarEdicion() {
+            limpiarFormulario();
+        }
+
+        function limpiarFormulario() {
+            tareaEditando = null;
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskDescription').value = '';
+            document.getElementById('taskPriority').value = 'media';
+            document.getElementById('formTitle').textContent = 'Agregar Nueva Tarea';
+            document.getElementById('btnGuardar').textContent = 'Guardar';
+            document.getElementById('btnCancelar').style.display = 'none';
+        }
+
+        async function toggleTarea(id) {
+            try {
+                const token = obtenerToken();
+                const res = await fetch(`${API_BASE}/${id}/toggle`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (res.ok) {
+                    obtenerTareas();
+                } else {
+                    const data = await res.json();
+                    mostrarMensaje(`${data.mensaje || data.error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                    mostrarMensaje('Error al actualizar la tarea', 'error');
+            }
+        }
+
+        async function eliminarTarea(id) {
+            if (!confirm('¿Estás seguro de que quieres eliminar esta tarea?')) {
+                return;
+            }
+
+            try {
+                const token = obtenerToken();
+                const res = await fetch(`${API_BASE}/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (res.ok) {
+                    mostrarMensaje('✅ Tarea eliminada exitosamente', 'success');
+                    obtenerTareas();
+                } else {
+                    const data = await res.json();
+                    mostrarMensaje(`${data.mensaje || data.error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                    mostrarMensaje('Error al eliminar la tarea', 'error');
+            }
+        }
+
+        function aplicarFiltros() {
+            const estado = document.getElementById('filtroEstado').value;
+            const prioridad = document.getElementById('filtroPrioridad').value;
+            
+            // Por ahora, recargamos todas las tareas
+            // En una versión más avanzada, podrías filtrar en el cliente o hacer peticiones filtradas
+            obtenerTareas();
+        }
+
+        function logout() {
+            if (confirm('¿Estás seguro de que quieres cerrar sesión?')) {
+                localStorage.removeItem('token');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Permitir crear tarea con Enter
+        document.getElementById('taskTitle').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                guardarTarea();
+            }
+        });
+    </script>
+</body>
+</html>

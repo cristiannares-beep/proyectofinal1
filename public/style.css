@@ -1,0 +1,317 @@
+/* Estilos globales - Tema Mineria */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    background: #1a1a1a;
+    color: #e0e0e0;
+    line-height: 1.6;
+    font-size: 18px;
+}
+
+.container {
+    max-width: 900px;
+    margin: 20px auto;
+    background: #2d2d2d;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    border: 1px solid #3d3d3d;
+}
+
+h1 {
+    font-family: 'Cinzel', Georgia, serif;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: #d4af37;
+    border-bottom: 3px solid #d4af37;
+    padding-bottom: 15px;
+    margin-bottom: 25px;
+}
+
+h2, h3 {
+    font-family: 'Cinzel', Georgia, serif;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: #f4a460;
+    margin-bottom: 15px;
+}
+
+/* Botones */
+button {
+    font-family: 'Cinzel', Georgia, serif;
+    padding: 10px 20px;
+    cursor: pointer;
+    border: none;
+    border-radius: 5px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    transition: all 0.3s;
+}
+
+.btn-add {
+    background: linear-gradient(135deg, #d4af37 0%, #f4a460 100%);
+    color: #1a1a1a;
+}
+
+.btn-add:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(212, 175, 55, 0.5);
+    background: linear-gradient(135deg, #f4a460 0%, #ffb347 100%);
+}
+
+.btn-logout {
+    background: #8b0000;
+    color: white;
+    float: right;
+}
+
+.btn-logout:hover {
+    background: #a52a2a;
+    transform: translateY(-2px);
+}
+
+.btn-edit {
+    background: #6b5b3d;
+    color: #e0e0e0;
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+.btn-edit:hover {
+    background: #8b7355;
+}
+
+.btn-delete {
+    background: #8b0000;
+    color: white;
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+.btn-delete:hover {
+    background: #a52a2a;
+}
+
+.btn-toggle {
+    background: #2d5016;
+    color: #e0e0e0;
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+.btn-toggle:hover {
+    background: #3d6b1f;
+}
+
+.btn-secondary {
+    background: #4a4a4a;
+    color: #e0e0e0;
+}
+
+.btn-secondary:hover {
+    background: #5a5a5a;
+}
+
+/* Formularios */
+.form-section {
+    background: #3d3d3d;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    border-left: 4px solid #d4af37;
+}
+
+input[type="text"],
+input[type="email"],
+textarea,
+select {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    padding: 12px;
+    width: 100%;
+    border: 2px solid #4a4a4a;
+    border-radius: 5px;
+    font-size: 1.05rem;
+    transition: border-color 0.3s;
+    margin-bottom: 10px;
+    background: #2d2d2d;
+    color: #e0e0e0;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    outline: none;
+    border-color: #d4af37;
+    background: #333333;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+select {
+    background: #2d2d2d;
+    color: #e0e0e0;
+}
+
+select option {
+    background: #2d2d2d;
+    color: #e0e0e0;
+}
+
+/* Lista de tareas */
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+.task-item {
+    background: #3d3d3d;
+    margin: 15px 0;
+    padding: 20px;
+    border-left: 5px solid #d4af37;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    border-radius: 5px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.task-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+}
+
+.task-item.completed {
+    border-left-color: #2d5016;
+    opacity: 0.7;
+}
+
+.task-item.completed .task-title {
+    text-decoration: line-through;
+    color: #888;
+}
+
+.task-title {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #e0e0e0;
+    margin-bottom: 8px;
+    letter-spacing: 0.02em;
+}
+
+.task-description {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    color: #b0b0b0;
+    margin-bottom: 10px;
+    font-size: 1.05rem;
+}
+
+.task-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #4a4a4a;
+}
+
+.task-info {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    display: flex;
+    gap: 15px;
+    font-size: 0.9rem;
+    color: #888;
+}
+
+.priority-badge {
+    font-family: 'Cinzel', Georgia, serif;
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.priority-baja {
+    background: #4a4a4a;
+    color: #b0b0b0;
+}
+
+.priority-media {
+    background: #6b5b3d;
+    color: #f4a460;
+}
+
+.priority-alta {
+    background: #8b0000;
+    color: #ff8c00;
+}
+
+.task-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* Mensajes */
+.mensaje {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    padding: 12px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    text-align: center;
+    font-size: 1.05rem;
+}
+
+.mensaje.success {
+    background: #2d5016;
+    color: #90ee90;
+    border: 1px solid #3d6b1f;
+}
+
+.mensaje.error {
+    background: #5a1a1a;
+    color: #ff6b6b;
+    border: 1px solid #8b0000;
+}
+
+.mensaje.info {
+    background: #1a3a4a;
+    color: #87ceeb;
+    border: 1px solid #2d5a6b;
+}
+
+/* Loading */
+.loading {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    text-align: center;
+    padding: 20px;
+    color: #888;
+    font-size: 1.1rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .container {
+        margin: 10px;
+        padding: 20px;
+    }
+
+    .task-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .task-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}

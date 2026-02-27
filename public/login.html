@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - Panel de Minería</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .login-container {
+            background: #2d2d2d;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.7);
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid #3d3d3d;
+        }
+
+        h1 {
+            font-family: 'Cinzel', Georgia, serif;
+            font-weight: 600;
+            color: #d4af37;
+            text-align: center;
+            margin-bottom: 10px;
+            letter-spacing: 0.05em;
+        }
+
+        .subtitle {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            text-align: center;
+            color: #b0b0b0;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            display: block;
+            margin-bottom: 5px;
+            color: #e0e0e0;
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+
+        input {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #4a4a4a;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+            background: #1a1a1a;
+            color: #e0e0e0;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #d4af37;
+            background: #222222;
+        }
+
+        button {
+            font-family: 'Cinzel', Georgia, serif;
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #d4af37 0%, #f4a460 100%);
+            color: #1a1a1a;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 15px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.5);
+            background: linear-gradient(135deg, #f4a460 0%, #ffb347 100%);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #4a4a4a;
+            color: #e0e0e0;
+        }
+
+        .btn-secondary:hover {
+            background: #5a5a5a;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .mensaje {
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .mensaje.error {
+            background: #5a1a1a;
+            color: #ff6b6b;
+            border: 1px solid #8b0000;
+            display: block;
+        }
+
+        .mensaje.success {
+            background: #2d5016;
+            color: #90ee90;
+            border: 1px solid #3d6b1f;
+            display: block;
+        }
+
+        .toggle-form {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            text-align: center;
+            margin-top: 20px;
+            color: #b0b0b0;
+            font-size: 1.05rem;
+        }
+
+        .toggle-form a {
+            color: #d4af37;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .toggle-form a:hover {
+            text-decoration: underline;
+        }
+
+        .login-logo {
+            display: block;
+            margin: 0 auto 20px;
+            max-width: 180px;
+            width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <img src="logo-terra-minera.png" alt="Terra Minera - Forging the future from earth's treasures" class="login-logo">
+        <h1>Panel de Minería</h1>
+        <p class="subtitle">Inicia sesión o regístrate para continuar</p>
+
+        <div id="mensaje" class="mensaje"></div>
+
+        <!-- Formulario de Login -->
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required placeholder="tu@email.com">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Contraseña:</label>
+                <input type="password" id="password" name="password" required placeholder="••••••••">
+            </div>
+
+            <button type="submit">Iniciar Sesión</button>
+        </form>
+
+        <!-- Formulario de Registro (oculto inicialmente) -->
+        <form id="registerForm" style="display: none;">
+            <div class="form-group">
+                <label for="regUsername">Nombre de Usuario:</label>
+                <input type="text" id="regUsername" name="username" required placeholder="usuario123">
+            </div>
+
+            <div class="form-group">
+                <label for="regEmail">Email:</label>
+                <input type="email" id="regEmail" name="email" required placeholder="tu@email.com">
+            </div>
+
+            <div class="form-group">
+                <label for="regPassword">Contraseña:</label>
+                <input type="password" id="regPassword" name="password" required placeholder="Mínimo 6 caracteres">
+            </div>
+
+            <button type="submit">Registrarse</button>
+        </form>
+
+        <div class="toggle-form">
+            <span id="toggleText">¿No tienes cuenta? </span>
+            <a href="#" id="toggleLink" onclick="toggleForm(); return false;">Regístrate aquí</a>
+        </div>
+    </div>
+
+    <script>
+        let isLoginForm = true;
+        let mensajeTimeoutId = null;
+
+        function mostrarMensaje(texto, tipo) {
+            const mensaje = document.getElementById('mensaje');
+            mensaje.textContent = texto;
+            mensaje.className = `mensaje ${tipo}`;
+            // Asegurar que se vea aunque antes se haya ocultado con style.display = 'none'
+            mensaje.style.display = 'block';
+            if (mensajeTimeoutId) clearTimeout(mensajeTimeoutId);
+            setTimeout(() => {
+                mensaje.style.display = 'none';
+            }, 5000);
+        }
+
+        function toggleForm() {
+            isLoginForm = !isLoginForm;
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const toggleText = document.getElementById('toggleText');
+            const toggleLink = document.getElementById('toggleLink');
+
+            if (isLoginForm) {
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+                toggleText.textContent = '¿No tienes cuenta? ';
+                toggleLink.textContent = 'Regístrate aquí';
+            } else {
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+                toggleText.textContent = '¿Ya tienes cuenta? ';
+                toggleLink.textContent = 'Inicia sesión aquí';
+            }
+        }
+
+        // Manejar login
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const raw = await res.text();
+                let data = null;
+                try {
+                    data = JSON.parse(raw);
+                } catch {
+                    data = null;
+                }
+
+                if (res.ok) {
+                    // Guardar token en localStorage
+                    localStorage.setItem('token', data?.token);
+                    mostrarMensaje('Inicio de sesión exitoso. Redirigiendo...', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 1000);
+                } else {
+                    const msg = (data && (data.mensaje || data.error)) || raw || `Error HTTP ${res.status}`;
+                    mostrarMensaje(`${msg}`, 'error');
+                }
+            } catch (error) {
+                mostrarMensaje('❌ Error de conexión. Verifica que el servidor esté corriendo.', 'error');
+                console.error('Error:', error);
+            }
+        });
+
+        // Manejar registro
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+
+            try {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, email, password })
+                });
+
+                const raw = await res.text();
+                let data = null;
+                try {
+                    data = JSON.parse(raw);
+                } catch {
+                    data = null;
+                }
+
+                if (res.ok) {
+                    // Guardar token en localStorage
+                    localStorage.setItem('token', data?.token);
+                    mostrarMensaje('Registro exitoso. Redirigiendo...', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 1000);
+                } else {
+                    const msg = (data && (data.mensaje || data.error)) || raw || `Error HTTP ${res.status}`;
+                    mostrarMensaje(`${msg}`, 'error');
+                }
+            } catch (error) {
+                mostrarMensaje('❌ Error de conexión. Verifica que el servidor esté corriendo.', 'error');
+                console.error('Error:', error);
+            }
+        });
+
+        // Verificar si ya hay sesión activa
+        window.onload = () => {
+            const token = localStorage.getItem('token');
+            if (token) {
+                // Verificar si el token es válido
+                fetch('/api/auth/me', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                })
+                .then(res => {
+                    if (res.ok) {
+                        window.location.href = 'index.html';
+                    }
+                })
+                .catch(() => {
+                    localStorage.removeItem('token');
+                });
+            }
+        };
+    </script>
+</body>
+</html>
